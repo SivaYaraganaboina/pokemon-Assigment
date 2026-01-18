@@ -33,7 +33,6 @@ AI system combining NLP + Computer Vision for Pokemon detection and targeting mi
 **Files:**
 - `pipeline.py` - Complete system integration
 - `csv_writer.py` - CSV output formatting
-- `main.py` - Legacy pipeline (kept for compatibility)
 
 ## 🚀 Quick Start
 
@@ -94,19 +93,22 @@ python pipeline.py
 ```
 pokemon-mission-ai/
 ├── nlp/
+│   ├── __init__.py
 │   ├── nlp_parser.py
 │   └── tests.py
 ├── vision/
+│   ├── __init__.py
 │   ├── detector.py
 │   ├── inference.py
 │   └── model/best.pt
 ├── logic/
+│   ├── __init__.py
 │   ├── decision.py
 │   └── matcher.py
 ├── pipeline/
+│   ├── __init__.py
 │   ├── pipeline.py
-│   ├── csv_writer.py
-│   └── main.py
+│   └── csv_writer.py
 ├── templates/
 │   └── index.html
 ├── uploads/
