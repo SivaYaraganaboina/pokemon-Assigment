@@ -1,14 +1,22 @@
 """
-Complete Pokemon Detection & Targeting System
-Uses your trained best.pt model from Google Colab
+Web interface for Pokemon Detection System
+Updated to work with team folder structure
 """
 
 from flask import Flask, render_template, request, jsonify
 from werkzeug.utils import secure_filename
 import os
+import sys
+
+# Add team module paths
+sys.path.append('nlp')
+sys.path.append('vision') 
+sys.path.append('logic')
+sys.path.append('pipeline')
+
 from nlp_parser import parse_instruction
-from object_detector import detect_pokemon
-from coordinate_selector import select_attack_coordinates
+from detector import detect_pokemon
+from decision import select_attack_coordinates
 from PIL import Image, ImageDraw
 import base64
 from io import BytesIO
@@ -19,7 +27,7 @@ app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
 os.makedirs('uploads', exist_ok=True)
 
-MODEL_PATH = 'best.pt'  # Your trained model
+MODEL_PATH = 'vision/model/best.pt'
 
 @app.route('/')
 def index():
@@ -35,12 +43,17 @@ def process():
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(filepath)
     else:
-        filepath = 'test_image.jpg'
+        # Use first available test image
+        test_images = [f for f in os.listdir('uploads') if f.endswith('.jpg')]
+        if test_images:
+            filepath = os.path.join('uploads', test_images[0])
+        else:
+            return jsonify({'error': 'No test image available'})
     
     # Parse instruction
     parsed = parse_instruction(instruction)
     
-    # Detect using YOUR model
+    # Detect Pokemon
     detections = detect_pokemon(MODEL_PATH, filepath)
     
     # Select coordinates
@@ -82,18 +95,17 @@ def process():
         'protected': parsed['protected'],
         'detections': len(detections),
         'attack_points': attack_points,
-        'image': img_str,
-        'detection_details': [f"{det['class_name']}: {det['bbox']}" for det in detections]
+        'image': img_str
     })
 
 if __name__ == '__main__':
     if not os.path.exists(MODEL_PATH):
-        print("ERROR: best.pt not found!")
-        print("Place your trained best.pt file in this folder")
+        print("ERROR: Model not found!")
+        print(f"Expected: {MODEL_PATH}")
         exit(1)
     
     print("="*60)
-    print("POKEMON DETECTION & TARGETING SYSTEM")
+    print("POKEMON DETECTION SYSTEM - TEAM VERSION")
     print("="*60)
     print(f"Using model: {MODEL_PATH}")
     print("\nWeb App: http://localhost:5000")
