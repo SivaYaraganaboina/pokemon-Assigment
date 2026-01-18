@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pokémon Detection & Targeting System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: translateY(-2px); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .info-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        .info-card p {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 14px;
+        }
+        .target { background: #d4edda; color: #155724; }
+        .protected { background: #f8d7da; color: #721c24; }
+        #resultImage {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .coordinates {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+        }
+        .coordinates h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        .coordinates code {
+            background: white;
+            padding: 10px;
+            display: block;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 3px solid;
+        }
+        .legend-green { border-color: green; }
+        .legend-red { border-color: red; }
+        .legend-yellow { background: yellow; border-color: black; border-radius: 50%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Pokémon Detection & Targeting</h1>
+        <p class="subtitle">AI-powered NLP + Computer Vision System</p>
+        
+        <div class="input-section">
+            <form id="detectionForm">
+                <label>Natural Language Instruction</label>
+                <input type="text" id="instruction" placeholder="e.g., Attack all Charizard and Pikachu, but avoid Bulbasaur" value="Attack all Charizard and Pikachu, but avoid Bulbasaur" required>
+                
+                <label>Upload Image (optional - uses test image if empty)</label>
+                <input type="file" id="image" accept="image/*">
+                
+                <button type="submit" id="submitBtn">🔍 Detect & Target</button>
+            </form>
+        </div>
+        
+        <div class="results" id="results">
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Targets</h3>
+                    <p id="targets">-</p>
+                </div>
+                <div class="info-card">
+                    <h3>Protected</h3>
+                    <p id="protected">-</p>
+                </div>
+                <div class="info-card">
+                    <h3>Detected</h3>
+                    <p id="detected">-</p>
+                </div>
+                <div class="info-card">
+                    <h3>Attack Points</h3>
+                    <p id="attackCount">-</p>
+                </div>
+            </div>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box legend-green"></div>
+                    <span>Target</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box legend-red"></div>
+                    <span>Protected</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box legend-yellow"></div>
+                    <span>Attack Point</span>
+                </div>
+            </div>
+            
+            <img id="resultImage" alt="Detection Result">
+            
+            <div class="coordinates">
+                <h3>📍 Attack Coordinates (CSV Format)</h3>
+                <code id="coordinates">[]</code>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('detectionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Processing...';
+            
+            const formData = new FormData();
+            formData.append('instruction', document.getElementById('instruction').value);
+            
+            const imageFile = document.getElementById('image').files[0];
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+            
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                // Update results
+                document.getElementById('targets').innerHTML = data.targets.map(t => 
+                    `<span class="badge target">${t}</span>`
+                ).join('') || '-';
+                
+                document.getElementById('protected').innerHTML = data.protected.map(p => 
+                    `<span class="badge protected">${p}</span>`
+                ).join('') || '-';
+                
+                document.getElementById('detected').textContent = data.detections;
+                document.getElementById('attackCount').textContent = data.attack_points.length;
+                document.getElementById('coordinates').textContent = JSON.stringify(data.attack_points);
+                document.getElementById('resultImage').src = 'data:image/jpeg;base64,' + data.image;
+                
+                document.getElementById('results').style.display = 'block';
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔍 Detect & Target';
+            }
+        });
+    </script>
+</body>
+</html>
